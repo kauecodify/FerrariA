@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FerrariA — IA Veicular Adaptativa com 5G NTN/6G e Controle AGU</title>
+<style>
+  :root { --bg:#0b0e14; --fg:#e6e9ef; --muted:#9aa3b2; --accent:#e0a526; --card:#131824; --border:#232b3b; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--fg); font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; line-height:1.6; }
+  header { padding:3rem 1.5rem 2rem; max-width:960px; margin:0 auto; }
+  header h1 { font-size:1.9rem; letter-spacing:.5px; }
+  header h1 span { color:var(--accent); }
+  header p { color:var(--muted); margin-top:.6rem; max-width:720px; }
+  .badge { display:inline-block; border:1px solid var(--accent); color:var(--accent); border-radius:999px; padding:.15rem .7rem; font-size:.78rem; margin-right:.4rem; margin-top:1rem; }
+  main { max-width:960px; margin:0 auto; padding:0 1.5rem 3rem; }
+  section { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1.4rem 1.6rem; margin-top:1.2rem; }
+  section h2 { font-size:1.1rem; margin-bottom:.6rem; color:var(--accent); }
+  section p, section li { color:var(--muted); font-size:.95rem; }
+  ul { padding-left:1.2rem; }
+  a { color:var(--accent); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  table { width:100%; border-collapse:collapse; margin-top:.6rem; font-size:.88rem; }
+  th, td { text-align:left; padding:.45rem .6rem; border-bottom:1px solid var(--border); color:var(--muted); }
+  th { color:var(--fg); }
+  .warn { border-left:3px solid var(--accent); padding-left:1rem; margin-top:.8rem; color:var(--fg); }
+  footer { max-width:960px; margin:0 auto; padding:1rem 1.5rem 3rem; color:var(--muted); font-size:.8rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Ferrari<span>A</span> — IA Veicular Adaptativa com 5G NTN/6G, Processamento Orbital e Controle AGU</h1>
+  <p>Percepção, decisão e controle automotivo distribuído: placas de trânsito, semáforos e dados satelitais, com processamento orbital para tarefas tolerantes a latência e despacho de controle soberano sob a camada whitelabel AGU.</p>
+  <div>
+    <span class="badge">SEM LATÊNCIA ZERO</span>
+    <span class="badge">LATÊNCIA DETERMINÍSTICA (ms)</span>
+    <span class="badge">FAIL-CLOSED</span>
+    <span class="badge">RÓTULOS: SIMULAÇÃO/BANCADA/PISTA/CAMPO</span>
+  </div>
+</header>
+<main>
+
+  <section>
+    <h2>Princípio central</h2>
+    <p>O objetivo é <strong>latência fim-a-fim determinística em milissegundos</strong>: orçamento de tempo por classe de tráfego, jitter controlado, metas p50/p95/p99, deadline miss ratio e fallback local seguro. O loop crítico (frenagem, desvio de obstáculo, parada semafórica) <strong>nunca</strong> depende de satélite ou órbita.</p>
+  </section>
+
+  <section>
+    <h2>Documentação técnica</h2>
+    <ul>
+      <li><a href="https://github.com/kauecodify/FerrariA/blob/main/README.md">README do projeto</a></li>
+      <li><a href="https://github.com/kauecodify/FerrariA/blob/main/ROADMAP.md">Roadmap — Fase 0 a Fase 6</a></li>
+      <li><a href="https://github.com/kauecodify/FerrariA/blob/main/docs/arquitetura.md">Arquitetura de referência fim-a-fim</a></li>
+      <li><a href="https://github.com/kauecodify/FerrariA/blob/main/docs/orcamento-latencia.md">Orçamento de latência</a></li>
+      <li><a href="https://github.com/kauecodify/FerrariA/blob/main/docs/seguranca-sotif.md">Segurança funcional, SOTIF e proteção</a></li>
+      <li><a href="https://github.com/kauecodify/FerrariA/blob/main/docs/validacao-cenario-real.md">Validação em cenário real</a></li>
+      <li><a href="https://github.com/kauecodify/FerrariA/blob/main/docs/limitacoes-dependencias.md">Limitações explícitas e dependências</a></li>
+      <li><a href="https://github.com/kauecodify/FerrariA/blob/main/docs/integracao-agu.md">Integração com AGU</a></li>
+      <li><a href="https://github.com/kauecodify/FerrariA/tree/main/whitelabel/AGU">Camada whitelabel AGU (contratos, políticas, auditoria)</a></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Orçamento de latência (referência — a medir)</h2>
+    <table>
+      <tr><th>Etapa</th><th>Faixa típica</th><th>Observação</th></tr>
+      <tr><td>Sensor → pré-processamento</td><td>5–15 ms</td><td>depende do SoC e da carga</td></tr>
+      <tr><td>Inferência de percepção local</td><td>10–30 ms</td><td>classe Jetson Orin/Thor</td></tr>
+      <tr><td>Decisão + atuação (loop crítico)</td><td>5–15 ms</td><td>sempre local</td></tr>
+      <tr><td>C-V2X PC5 (SPaT/BSM)</td><td>10–20 ms</td><td>testbeds URLLC</td></tr>
+      <tr><td>Propagação LEO</td><td>20–40 ms</td><td>típico de LEO</td></tr>
+      <tr><td>Handover / re-sincronização LEO</td><td>50–150 ms</td><td>inviabiliza loop crítico</td></tr>
+      <tr><td>Processamento orbital (fim-a-fim)</td><td>≥ 1 s</td><td>somente tarefas assíncronas</td></tr>
+    </table>
+    <p class="warn">Regra de ouro: se o prazo da tarefa for menor que a latência do enlace, a tarefa não sai do veículo. Todas as faixas são referências a serem medidas — nenhuma meta é garantia.</p>
+  </section>
+
+  <section>
+    <h2>Camada de controle AGU</h2>
+    <p>Toda atuação passa pelo despacho AGU: RBAC, baseline soberano e auditoria WORM. Falha, timeout ou política inválida implica <strong>SAFE_STATE</strong> — nunca fail-open. Contratos e políticas em <a href="https://github.com/kauecodify/FerrariA/tree/main/whitelabel/AGU">whitelabel/AGU</a>, com status de rascunho até a auditoria do repositório AGU original.</p>
+  </section>
+
+  <section>
+    <h2>Status e honestidade técnica</h2>
+    <p>Este projeto não afirma capacidades não demonstradas. 6G é <strong>dependência de pesquisa</strong> (sem padronização concluída); processamento orbital está em <strong>bancada</strong> (órbita real: NÃO VALIDADO); certificações ISO 26262 / SOTIF / UNECE R157 estão <strong>em andamento</strong> e não presumidas. Toda métrica carrega rótulo de origem.</p>
+  </section>
+
+</main>
+<footer>FerrariA — especificação conservadora baseada em padrões reais e evidência medida. Dados não verificados são marcados NÃO VALIDADO.</footer>
+</body>
+</html>
