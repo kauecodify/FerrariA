@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AGU dispatch contract v0",
+  "status": "DRAFT - NAO VALIDADO",
+  "description": "Contrato de despacho whitelabel AGU para o domínio veicular. Deve ser reconciliado com a API real do repositório LOWDATAESC/whitelabels/AGU após auditoria.",
+  "dispatch_request_v0": {
+    "type": "object",
+    "required": ["tenant", "vehicle_id", "scene_id", "proposal", "policy_hash"],
+    "properties": {
+      "tenant": { "type": "string" },
+      "vehicle_id": { "type": "string" },
+      "scene_id": { "type": "string" },
+      "proposal": {
+        "type": "object",
+        "required": ["action", "limits", "evidence"],
+        "properties": {
+          "action": { "enum": ["ACCELERATE", "BRAKE", "STEER", "MAINTAIN"] },
+          "limits": {
+            "type": "object",
+            "properties": {
+              "lat_mps2": { "type": "number" },
+              "brake_mps2": { "type": "number" },
+              "steer_deg": { "type": "number" }
+            }
+          },
+          "evidence": {
+            "type": "object",
+            "required": ["perception_sources", "confidence", "data_age_ms", "origin_label"],
+            "properties": {
+              "perception_sources": {
+                "type": "array",
+                "items": { "enum": ["camera", "lidar", "radar", "gnss", "spat"] }
+              },
+              "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+              "data_age_ms": { "type": "number", "minimum": 0 },
+              "origin_label": { "enum": ["SIMULACAO", "BANCADA", "PISTA", "CAMPO"] }
+            }
+          }
+        }
+      },
+      "policy_hash": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+    }
+  },
+  "dispatch_response_v0": {
+    "type": "object",
+    "required": ["decision", "sovereignBaseline", "rbac", "applied_policy_hash", "audit_id", "deadline_ms"],
+    "properties": {
+      "decision": { "enum": ["APPROVE", "REJECT", "ESCALATE"] },
+      "sovereignBaseline": { "type": "boolean" },
+      "rbac": { "enum": ["authorized", "denied"] },
+      "applied_policy_hash": { "type": "string" },
+      "audit_id": { "type": "string" },
+      "deadline_ms": { "type": "number", "minimum": 0 }
+    }
+  },
+  "invariants": [
+    "decision != APPROVE OR deadline exceeded -> SAFE_STATE",
+    "missing sovereignBaseline or rbac denied -> SAFE_STATE",
+    "every response generates audit_id recorded in WORM storage",
+    "unknown policy_hash -> request refused by vehicle"
+  ]
+}

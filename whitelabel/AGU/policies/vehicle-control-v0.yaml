@@ -1,0 +1,44 @@
+policy: vehicle-control
+version: 0.1.0
+status: DRAFT
+origin: RASCUNHO NAO VALIDADO
+description: >
+  Politica de controle veicular whitelabel AGU. Nenhum limite operacional
+  esta definido sem HARA concluida; campos TO_DEFINE_HARA bloqueiam o despacho.
+
+authority_limits:
+  acceleration_mps2: TO_DEFINE_HARA
+  braking_mps2: TO_DEFINE_HARA
+  steer_deg: TO_DEFINE_HARA
+
+block_conditions:
+  - evidence.data_age_ms > class_deadline
+  - evidence.confidence < class_threshold
+  - gnss_consistency == false
+  - dispatch_response.deadline_exceeded == true
+  - dispatch_response.decision != APPROVE
+
+safe_state:
+  behavior: gradual_slowdown_and_stop_when_feasible
+  hazard_lights: true
+  driver_takeover_timeout_ms: TO_DEFINE_HARA
+
+rbac:
+  required_sovereign_baseline: true
+  allowed_roles:
+    - vehicle-controller
+
+audit:
+  worm: true
+  fields:
+    - timestamp
+    - tenant
+    - vehicle_id
+    - scene_id
+    - perception_sources
+    - confidence
+    - data_age_ms
+    - policy_hash
+    - rbac_result
+    - decision
+    - origin_label
